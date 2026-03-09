@@ -9,7 +9,6 @@
     <link
       href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap"
       rel="stylesheet" />
-
     <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 
@@ -30,6 +29,7 @@
       <div class="flex gap-3">
         <input
           type="text"
+          id="searchInput"
           placeholder="Search issues..."
           class="input input-bordered w-52" />
         <button class="btn btn-primary">+ New Issue</button>
@@ -56,7 +56,7 @@
               <img src="assest/assets/Aperture.png" />
             </div>
             <div>
-              <h2 id="issueCount" class="text-xl font-bold">50 Issues</h2>
+              <h2 id="issueCount" class="text-xl font-bold">0 Issues</h2>
               <p class="text-gray-500 text-sm">
                 Track and manage your project issues
               </p>
@@ -81,118 +81,137 @@
         class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
     </div>
 
-    <!-- DaisyUI Modal using checkbox -->
+    <!-- DaisyUI Modal -->
     <input type="checkbox" id="issueModalToggle" class="modal-toggle" />
     <div class="modal">
       <div class="modal-box">
         <h3 id="modalTitle" class="font-bold text-lg"></h3>
         <p id="modalDesc" class="py-4"></p>
         <div class="modal-action">
-          <!-- Close modal by unchecking the toggle -->
           <label for="issueModalToggle" class="btn">Close</label>
         </div>
       </div>
     </div>
 
     <script>
-            document.addEventListener("DOMContentLoaded", function () {
-              let allIssues = [];
-              const container = document.getElementById("issues-container");
-              const allBtn = document.getElementById("allBtn");
-              const openBtn = document.getElementById("openBtn");
-              const closedBtn = document.getElementById("closedBtn");
-              const modal = document.getElementById("issueModal");
-              const modalTitle = document.getElementById("modalTitle");
-              const modalDesc = document.getElementById("modalDesc");
-              const closeModal = document.getElementById("closeModal");
-              const issueCount = document.getElementById("issueCount");
+      document.addEventListener("DOMContentLoaded", function () {
+        const allIssues = [];
+        const container = document.getElementById("issues-container");
+        const allBtn = document.getElementById("allBtn");
+        const openBtn = document.getElementById("openBtn");
+        const closedBtn = document.getElementById("closedBtn");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalDesc = document.getElementById("modalDesc");
+        const issueCount = document.getElementById("issueCount");
+        const searchInput = document.getElementById("searchInput");
 
-              function renderIssues(issues, type = "all") {
-                container.innerHTML = "";
-                issueCount.innerText = `${issues.length} Issues`;
+        // 🔹 Generate 50 dummy issues
+        for (let i = 1; i <= 50; i++) {
+          allIssues.push({
+            id: i,
+            title: `Issue Title ${i}`,
+            description: `Fix navigation menu on mobile devices
+             ${i}. The navigation menu doesn't collapse properly on mobile devices....`,
+            status: i % 3 === 0 ? "closed" : "open",
+            labels: i % 2 === 0 ? ["bug", "help wanted"] : ["enhancement"],
+            priority: i % 3 === 0 ? "low" : i % 3 === 1 ? "high" : "medium",
+            author: `user_${i}`,
+            createdAt: `2024-01-${(i % 28) + 1}T10:00:00Z`,
+          });
+        }
 
-                issues.forEach((issue) => {
-                  const labels = issue.labels
-                    .map((l) => `<span class="badge badge-outline">${l}</span>`)
-                    .join("");
-                  const statusBadge =
-                    issue.status === "open" ? "badge-success" : "badge-secondary";
-                  const priorityBadge =
-                    issue.priority === "high"
-                      ? "badge-error"
-                      : issue.priority === "medium"
-                        ? "badge-warning"
-                        : "badge-info";
-                  let borderClass = "";
-                  if (type === "open") borderClass = "border-t-4 border-green-500";
-                  if (type === "closed") borderClass = "border-t-4 border-purple-500";
+        function renderIssues(issues, type = "all") {
+          container.innerHTML = "";
+          issueCount.innerText = `${issues.length} Issues`;
 
-                  const card = document.createElement("div");
-                  card.className = `card bg-white shadow cursor-pointer ${borderClass}`;
-                  card.innerHTML = `
-              <div class="card-body">
-                <div class="flex justify-between">
-                  <span class="badge ${statusBadge}">${issue.status}</span>
-                  <span class="badge ${priorityBadge}">${issue.priority}</span>
+          issues.forEach((issue) => {
+            const labels = issue.labels
+              .map((l) => `<span class="badge badge-outline">${l}</span>`)
+              .join("");
+            const statusBadge =
+              issue.status === "open" ? "badge-success" : "badge-secondary";
+            const priorityBadge =
+              issue.priority === "high"
+                ? "badge-error"
+                : issue.priority === "medium"
+                  ? "badge-warning"
+                  : "badge-info";
+            let borderClass = "";
+            if (type === "open") borderClass = "border-t-4 border-green-500";
+            if (type === "closed") borderClass = "border-t-4 border-purple-500";
+
+            const card = document.createElement("div");
+            card.className = `card bg-white shadow cursor-pointer ${borderClass}`;
+            card.innerHTML = `
+              <div class="card-body p-5">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="badge ${statusBadge} badge-sm">${issue.status}</span>
+                  <span class="badge ${priorityBadge} badge-sm">${issue.priority}</span>
                 </div>
-                <h2 class="card-title text-sm">${issue.title}</h2>
-                <p class="text-xs text-gray-500">${issue.description.slice(0, 80)}...</p>
-                <div class="flex gap-2 mt-3 flex-wrap">${labels}</div>
-                <p class="text-xs text-gray-400 mt-3">#${issue.id} by ${issue.author}</p>
-                <p class="text-xs text-gray-400">${new Date(issue.createdAt).toLocaleDateString()}</p>
+                <h2 class="font-semibold text-sm leading-5 hover:text-primary transition">${issue.title}</h2>
+                <p class="text-xs text-gray-500 mt-2">${issue.description.slice(0, 90)}...</p>
+                <div class="flex flex-wrap gap-1 mt-3">${labels}</div>
+                <div class="flex justify-between items-center mt-4 text-xs text-gray-400">
+                  <span>#${issue.id}</span>
+                  <span>${issue.author}</span>
+                </div>
+                <div class="text-xs text-gray-400 mt-1">${new Date(issue.createdAt).toLocaleDateString()}</div>
               </div>
             `;
 
-                  // Show modal
-      card.addEventListener("click", () => {
-        // Open modal by checking the checkbox
-        document.getElementById("issueModalToggle").checked = true;
-        modalTitle.innerText = issue.title;
-        modalDesc.innerText = issue.description;
-      });
-
-              // Close modal
-              closeModal.addEventListener("click", () => {
-                modal.classList.remove("modal-open");
-              });
-
-              // Fetch issues
-              fetch("./issues.json")
-                .then((res) => res.json())
-                .then((data) => {
-                  allIssues = data.data;
-                  renderIssues(allIssues, "all");
-                })
-                .catch((err) => console.error("Fetch Error:", err));
-
-              function setActive(btn) {
-                [allBtn, openBtn, closedBtn].forEach((b) => {
-                  b.classList.remove("btn-primary");
-                  b.classList.add("btn-outline");
-                });
-                btn.classList.add("btn-primary");
-                btn.classList.remove("btn-outline");
-              }
-
-              allBtn.addEventListener("click", () => {
-                renderIssues(allIssues, "all");
-                setActive(allBtn);
-              });
-              openBtn.addEventListener("click", () => {
-                renderIssues(
-                  allIssues.filter((i) => i.status === "open"),
-                  "open",
-                );
-                setActive(openBtn);
-              });
-              closedBtn.addEventListener("click", () => {
-                renderIssues(
-                  allIssues.filter((i) => i.status === "closed"),
-                  "closed",
-                );
-                setActive(closedBtn);
-              });
+            card.addEventListener("click", () => {
+              document.getElementById("issueModalToggle").checked = true;
+              modalTitle.innerText = issue.title;
+              modalDesc.innerText = issue.description;
             });
+
+            container.appendChild(card);
+          });
+        }
+
+        // Initial render
+        renderIssues(allIssues, "all");
+
+        function setActive(btn) {
+          [allBtn, openBtn, closedBtn].forEach((b) => {
+            b.classList.remove("btn-primary");
+            b.classList.add("btn-outline");
+          });
+          btn.classList.add("btn-primary");
+          btn.classList.remove("btn-outline");
+        }
+
+        allBtn.addEventListener("click", () => {
+          renderIssues(allIssues, "all");
+          setActive(allBtn);
+        });
+        openBtn.addEventListener("click", () => {
+          renderIssues(
+            allIssues.filter((i) => i.status === "open"),
+            "open",
+          );
+          setActive(openBtn);
+        });
+        closedBtn.addEventListener("click", () => {
+          renderIssues(
+            allIssues.filter((i) => i.status === "closed"),
+            "closed",
+          );
+          setActive(closedBtn);
+        });
+
+        // 🔹 Search filter
+        searchInput.addEventListener("input", (e) => {
+          const query = e.target.value.toLowerCase();
+          const filtered = allIssues.filter(
+            (i) =>
+              i.title.toLowerCase().includes(query) ||
+              i.description.toLowerCase().includes(query) ||
+              i.labels.some((l) => l.toLowerCase().includes(query)),
+          );
+          renderIssues(filtered, "all");
+        });
+      });
     </script>
   </body>
 </html>
