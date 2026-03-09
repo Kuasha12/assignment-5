@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GitHub Issues Tracker</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap"
+      rel="stylesheet" />
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/daisyui@5"
+      rel="stylesheet"
+      type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <link rel="stylesheet" href="style/style.css" />
+  </head>
+  <body>
+    <section class="min-h-screen max-w-md mx-auto shadow-lg">
+      <div>
+        <div class="flex justify-center">
+          <img class="mt-8" src="assest/assets/github-logo.png" alt="" />
+        </div>
+        <h1 class="font-bold text-2xl text-center mt-10">
+          GitHub Issues Tracker
+        </h1>
+        <p class="text-[#64748B] text-center">Sign in to manage your issues</p>
+
+        <div class="flex justify-center">
+          <div class="card bg-base-100 w-full max-w-sm shrink-0">
+            <div class="card-body">
+              <fieldset class="fieldset">
+                <label class="label text-neutral font-bold">Username</label>
+                <input
+                  id="input-text"
+                  maxlength="5"
+                  minlength="5"
+                  type="text"
+                  class="input rounded-md"
+                  placeholder="Enter Username" />
+                <label class="label text-neutral font-bold">Password</label>
+                <p class="text-primary">Default: admin</p>
+                <input
+                  id="input-pin"
+                  type="password"
+                  maxlength="8"
+                  class="input rounded-md"
+                  placeholder="Enter Password" />
+                <p class="text-primary">Default: admin123</p>
+                <button
+                  id="sign in-btn"
+                  class="btn btn-primary rounded-md mt-4">
+                  Sign In
+                </button>
+              </fieldset>
+            </div>
+          </div>
+        </div>
+        <header class="flex justify-between items-center mt-2">
+          <div class="flex items-center pl-12">
+            <div class="border-b-2 border-[#E4E4E7] w-36"></div>
+
+            <div><h1 class="mb-1 pl-2 pr-2">OR</h1></div>
+            <div class="border-b-2 border-[#E4E4E7] w-40"></div>
+          </div>
+        </header>
+
+        <div>
+          <p class="text-[#64748B] flex justify-center mt-3">
+            Demo Credentials:
+          </p>
+          <div
+            class="bg-gray-100 p-8 w-11/12 mx-auto grid grid-cols-1 rounded-md mb-3">
+            <div class="">
+              <h1 class="flex justify-center">
+                <span class="font-bold">Username:</span> admin
+              </h1>
+              <p class="flex justify-center">
+                <span class="font-bold">Password:</span> admin123
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <script src="script/issues.js"></script>
+    <script src="home.html"></script>
+  </body>
+</html>
